@@ -205,26 +205,34 @@ function audioContext() {
   return audioCtx;
 }
 
-function playTone(ctx, frequency, start, duration) {
+function playTone(ctx, frequency, start, duration, volume) {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
-  osc.type = 'sine';
+  osc.type = 'square';
   osc.frequency.value = frequency;
+  const vol = volume == null ? 0.55 : volume;
   gain.gain.setValueAtTime(0.0001, start);
-  gain.gain.exponentialRampToValueAtTime(0.22, start + 0.02);
+  gain.gain.exponentialRampToValueAtTime(vol, start + 0.01);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
   osc.connect(gain);
   gain.connect(ctx.destination);
   osc.start(start);
-  osc.stop(start + duration);
+  osc.stop(start + duration + 0.02);
 }
 
 function beep() {
   try {
     const ctx = audioContext();
     const now = ctx.currentTime;
-    playTone(ctx, 880, now, 0.18);
-    playTone(ctx, 1175, now + 0.2, 0.28);
+    // Beep 1
+    playTone(ctx, 880, now, 0.16, 0.6);
+    playTone(ctx, 1320, now + 0.02, 0.14, 0.45);
+    // Beep 2
+    playTone(ctx, 880, now + 0.28, 0.16, 0.65);
+    playTone(ctx, 1320, now + 0.30, 0.14, 0.5);
+    // Beep 3 (mais longo)
+    playTone(ctx, 988, now + 0.56, 0.22, 0.7);
+    playTone(ctx, 1480, now + 0.58, 0.28, 0.55);
   } catch (e) {}
 }
 
