@@ -58,7 +58,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="js/data.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="js/app.js?v=5"></script>
   <script>
     if ("serviceWorker" in navigator) {
       let refreshing = false;
@@ -68,7 +68,7 @@
         window.location.reload();
       });
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=3").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=4").catch(() => {});
       });
     }
   </script>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "treino-calistenia-v3";
+const CACHE_NAME = "treino-calistenia-v4";
 
 const PRECACHE_URLS = [
   "./",

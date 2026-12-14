@@ -23,7 +23,49 @@ document.addEventListener('DOMContentLoaded', () => {
   setupEventListeners();
   updateOverallProgress();
   initSync();
+  setupWakeLock();
 });
+
+// Mantém a tela ligada enquanto o site estiver em foco (Screen Wake Lock API)
+let wakeLock = null;
+let wakeLockPending = false;
+
+async function requestWakeLock() {
+  if (!('wakeLock' in navigator) || wakeLock || wakeLockPending) return;
+  if (document.visibilityState !== 'visible') return;
+  wakeLockPending = true;
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    wakeLock = lock;
+    lock.addEventListener('release', () => {
+      if (wakeLock === lock) wakeLock = null;
+      console.debug('Wake lock liberado');
+    });
+  } catch (err) {
+    wakeLock = null;
+    console.debug('Não foi possível manter a tela ligada:', err);
+  } finally {
+    wakeLockPending = false;
+  }
+}
+
+function setupWakeLock() {
+  if (!('wakeLock' in navigator)) return;
+
+  requestWakeLock();
+
+  // O navegador libera a trava quando a página fica oculta; pede de novo ao voltar
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') requestWakeLock();
+  });
+
+  // Alguns navegadores só liberam a trava após uma interação do usuário
+  const retryOnGesture = () => {
+    if (!wakeLock) requestWakeLock();
+  };
+  document.addEventListener('pointerdown', retryOnGesture, { once: true, passive: true });
+  document.addEventListener('click', retryOnGesture, { once: true });
+}
 
 function setupEventListeners() {
   // Troca de usuário
