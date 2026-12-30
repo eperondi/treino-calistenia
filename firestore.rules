@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Perfil de cada usuário: leitura e escrita apenas pelo próprio dono
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Documentos legados de calistenia (somente leitura para migração única)
+    match /progress/emerson {
+      allow read: if request.auth != null && request.auth.uid == '5zzzIcMWdAamPhvT1wIZ8wx8EEA2';
+      allow write: if false;
+    }
+
+    match /progress/joselene {
+      allow read: if request.auth != null && request.auth.uid == '3YWqTdOR7qRpFF9LDYWsfd4om723';
+      allow write: if false;
+    }
+
+    // Progresso de cada usuário: leitura e escrita apenas pelo próprio dono
+    match /progress/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Qualquer outro documento é bloqueado
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

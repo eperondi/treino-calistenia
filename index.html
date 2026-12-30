@@ -4,61 +4,162 @@
   <meta charset="UTF-8" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Cronograma de treinos de Calistenia e Academia para toda a família, com registro de séries, cargas, vídeos, tutoriais e sincronização na nuvem." />
+  <meta property="og:title" content="Meu Treino — Calistenia e Academia" />
+  <meta property="og:description" content="Acompanhe seus treinos de calistenia e academia com progressão por perfil, cargas, vídeos e funcionamento offline." />
+  <meta property="og:type" content="website" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Calistenia" />
+  <meta name="apple-mobile-web-app-title" content="Meu Treino" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>Treino Calistenia 4 Semanas</title>
-  <link rel="stylesheet" href="style/styles.css?v=4" />
+  <title>Meu Treino</title>
+  <link rel="stylesheet" href="style/styles.css?v=__APP_VERSION__" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="img/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="img/icons/icon-192.png" />
 </head>
 <body>
-  <div class="app">
+  <!-- Tela de carregamento inicial -->
+  <div id="boot-screen" class="auth-screen">
+    <div class="auth-card">
+      <h1 class="auth-title">Meu Treino</h1>
+      <p class="auth-subtitle">Carregando sua conta…</p>
+    </div>
+  </div>
+
+  <!-- Tela de Login obrigatório -->
+  <div id="auth-screen" class="auth-screen hidden">
+    <div class="auth-card">
+      <h1 class="auth-title">Meu Treino</h1>
+      <p class="auth-subtitle">Calistenia e Academia para toda a família</p>
+
+      <div id="auth-offline-banner" class="alert-box alert-warning hidden" role="alert">
+        Sem conexão com a internet e sem sessão salva neste aparelho. Conecte-se para entrar na sua conta.
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-auth-mode="login" role="tab" aria-selected="true">Entrar</button>
+        <button type="button" class="auth-tab" data-auth-mode="signup" role="tab" aria-selected="false">Criar conta</button>
+        <button type="button" class="auth-tab" data-auth-mode="reset" role="tab" aria-selected="false">Esqueci a senha</button>
+      </div>
+
+      <form id="auth-form" class="form-stack" novalidate>
+        <div class="field">
+          <label for="auth-email">E-mail</label>
+          <input id="auth-email" type="email" autocomplete="email" required placeholder="seu@email.com" />
+        </div>
+        <div class="field" id="auth-password-field">
+          <label for="auth-password">Senha</label>
+          <input id="auth-password" type="password" autocomplete="current-password" minlength="6" placeholder="Mínimo 6 caracteres" />
+        </div>
+        <div class="field hidden" id="auth-password-confirm-field">
+          <label for="auth-password-confirm">Confirmar senha</label>
+          <input id="auth-password-confirm" type="password" autocomplete="new-password" minlength="6" placeholder="Repita a senha" />
+        </div>
+
+        <div id="auth-message" class="alert-box hidden" role="status"></div>
+
+        <button type="submit" id="auth-submit" class="btn-primary">Entrar</button>
+      </form>
+
+      <p class="auth-hint" id="auth-hint">
+        Já tem conta cadastrada? Use <strong>Esqueci a senha</strong> para criar sua senha pessoal sem perder seu progresso.
+      </p>
+      <div class="auth-version" id="auth-version"></div>
+    </div>
+  </div>
+
+  <!-- Aplicativo principal (visível apenas após login) -->
+  <div id="app-shell" class="app hidden">
     <header class="header">
       <div class="header-top">
-        <h1>Treino Calistenia</h1>
-        <div class="user-switch">
-          <button id="btn-emerson" class="user-btn active" data-user="emerson">Emerson</button>
-          <button id="btn-esposa" class="user-btn" data-user="esposa">Joselene</button>
+        <div class="brand-block">
+          <h1>Meu Treino</h1>
+          <span id="sync-status" class="sync-badge" aria-live="polite">Conectando…</span>
+        </div>
+        <div class="header-actions">
+          <span id="user-greeting" class="user-chip"></span>
+          <button type="button" id="btn-logout" class="icon-btn" aria-label="Sair da conta" title="Sair">Sair</button>
         </div>
       </div>
-      <div class="progress-overview">
-        <div class="progress-bar-bg">
-          <div id="overall-progress" class="progress-bar-fill"></div>
+
+      <nav class="main-nav" aria-label="Navegação principal">
+        <a href="#/treino" class="nav-pill active" data-route="treino">Treino</a>
+        <a href="#/tutoriais" class="nav-pill" data-route="tutoriais">Tutoriais</a>
+        <a href="#/fontes" class="nav-pill" data-route="fontes">Fontes</a>
+        <a href="#/perfil" class="nav-pill" data-route="perfil">Perfil</a>
+      </nav>
+
+      <div id="treino-header-controls">
+        <div class="modality-switch" role="group" aria-label="Modalidade de treino">
+          <button type="button" class="modality-btn active" data-modality="calistenia" aria-pressed="true">Calistenia</button>
+          <button type="button" class="modality-btn" data-modality="academia" aria-pressed="false">Academia</button>
         </div>
-        <span id="progress-text">0% concluído</span>
+
+        <div class="progress-overview">
+          <div class="progress-bar-bg">
+            <div id="overall-progress" class="progress-bar-fill"></div>
+          </div>
+          <span id="progress-text">0% concluído</span>
+        </div>
       </div>
     </header>
 
-    <nav class="levels-nav" id="levels-nav"></nav>
-    <nav class="weeks-nav" id="weeks-nav"></nav>
-
-    <main id="main-content">
-      <div class="welcome">
-        <p>Selecione uma semana acima para começar.</p>
-        <p class="hint">Seu progresso é salvo automaticamente neste dispositivo.</p>
+    <div id="legacy-local-banner" class="alert-box alert-info hidden">
+      <div id="legacy-local-text"></div>
+      <div class="banner-actions">
+        <button type="button" id="btn-import-local" class="btn-small-primary">Importar para minha conta</button>
+        <button type="button" id="btn-dismiss-local" class="btn-small-ghost">Ignorar</button>
       </div>
-    </main>
+    </div>
+
+    <!-- View: Treino -->
+    <section id="view-treino" class="view-section">
+      <div id="academia-info-bar" class="info-strip hidden"></div>
+      <nav class="levels-nav" id="levels-nav" aria-label="Níveis"></nav>
+      <nav class="weeks-nav" id="weeks-nav" aria-label="Semanas"></nav>
+      <main id="main-content">
+        <div class="welcome">
+          <p>Selecione uma semana acima para começar.</p>
+        </div>
+      </main>
+    </section>
+
+    <!-- View: Tutoriais -->
+    <section id="view-tutoriais" class="view-section hidden"></section>
+
+    <!-- View: Fontes -->
+    <section id="view-fontes" class="view-section hidden"></section>
+
+    <!-- View: Perfil / Onboarding -->
+    <section id="view-perfil" class="view-section hidden"></section>
 
     <footer class="footer">
-      <button id="btn-reset" class="btn-secondary">Zerar progresso deste usuário</button>
+      <div id="footer-reset-wrap">
+        <button type="button" id="btn-reset" class="btn-secondary">Zerar progresso desta modalidade</button>
+      </div>
+      <div class="footer-version" id="app-version"></div>
     </footer>
   </div>
 
-  <div id="video-modal" class="modal hidden">
+  <!-- Modal de vídeo -->
+  <div id="video-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Vídeo do exercício">
     <div class="modal-content">
-      <button class="modal-close" id="modal-close">&times;</button>
+      <button type="button" class="modal-close" id="modal-close" aria-label="Fechar vídeo">&times;</button>
       <div id="video-container"></div>
     </div>
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="js/data.js?v=4"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/version.js?v=__APP_VERSION__"></script>
+  <script src="js/data.js?v=__APP_VERSION__"></script>
+  <script src="js/data-academia.js?v=__APP_VERSION__"></script>
+  <script src="js/tutorials.js?v=__APP_VERSION__"></script>
+  <script src="js/recommendation.js?v=__APP_VERSION__"></script>
+  <script src="js/app.js?v=__APP_VERSION__"></script>
   <script>
     if ("serviceWorker" in navigator) {
       let refreshing = false;
@@ -68,7 +169,7 @@
         window.location.reload();
       });
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=4").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=__APP_VERSION__").catch(() => {});
       });
     }
   </script>

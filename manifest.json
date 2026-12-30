@@ -1,7 +1,7 @@
 {
-  "name": "Treino Calistenia 4 Semanas",
-  "short_name": "Calistenia",
-  "description": "Cronograma de treinos de calistenia com marcação de séries e vídeos.",
+  "name": "Meu Treino",
+  "short_name": "Meu Treino",
+  "description": "Cronograma de treinos de calistenia e academia com registro de séries, cargas, vídeos e progressão por perfil.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -9,7 +9,11 @@
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "lang": "pt-BR",
-  "categories": ["health", "fitness", "lifestyle"],
+  "categories": [
+    "health",
+    "fitness",
+    "lifestyle"
+  ],
   "icons": [
     {
       "src": "img/icons/icon-192.png",

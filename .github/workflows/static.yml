@@ -2,27 +2,20 @@
 name: Deploy static content to Pages
 
 on:
-  # Runs on pushes targeting the default branch
   push:
     branches: ["master"]
-
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
   deploy:
     environment:
       name: github-pages
@@ -31,12 +24,25 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Generate app version and bust caches
+        run: |
+          SHORT_SHA="$(git rev-parse --short HEAD)"
+          COMMIT_DATE="$(TZ=America/Sao_Paulo git log -1 --format=%cd --date=format-local:'%d/%m/%Y %H:%M:%S')"
+          cat > js/version.js <<EOF
+          const APP_VERSION = {
+            commit: "${SHORT_SHA}",
+            date: "${COMMIT_DATE}"
+          };
+          EOF
+          sed -i "s/__APP_VERSION__/${SHORT_SHA}/g" index.html sw.js
+          echo "Generated version: ${SHORT_SHA} · ${COMMIT_DATE}"
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
           path: '.'
       - name: Deploy to GitHub Pages
         id: deployment

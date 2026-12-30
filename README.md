@@ -1,77 +1,23 @@
-# Treino Calistenia
+# Meu Treino
 
-Acompanhamento do plano de calistenia de Emerson e Joselene. O site marca séries, mostra o vídeo do exercício, conta o tempo de descanso ou de isometria e sincroniza o progresso entre o computador e o celular.
+Aplicativo web (PWA) de acompanhamento de treinos de **Calistenia** e **Academia** para toda a família. Funciona offline, marca séries e cargas (kg × repetições), exibe tutoriais e vídeos, conta descanso/isometria com alerta sonoro, mantém a tela ligada durante o treino e sincroniza o progresso na nuvem por conta.
 
 Publicado em [eperondi.github.io/treino-calistenia](https://eperondi.github.io/treino-calistenia/).
 
-## Estrutura
+## Funcionalidades
 
-```
-treino-calistenia/
-├── index.html
-├── manifest.json
-├── sw.js
-├── README.md
-├── js/
-│   ├── app.js
-│   └── data.js
-├── style/
-│   └── styles.css
-└── img/
-    └── icons/
-        ├── icon-192.png
-        ├── icon-512.png
-        ├── icon-maskable-192.png
-        └── icon-maskable-512.png
-```
+- **Login obrigatório** com e-mail e senha (Firebase Authentication), cadastro de novos familiares e recuperação por "Esqueci a senha".
+- **Perfil individual** com idade, sexo, peso, altura, cálculo de IMC (com aviso de limitação clínica), experiência em musculação, triagem PAR-Q+ e sugestão automática de nível inicial na Academia.
+- **Duas modalidades:**
+  - **Calistenia:** 5 níveis × 4 semanas × 4 dias.
+  - **Academia:** 5 níveis × 4 semanas × 5 dias, com divisões específicas para masculino e feminino, registro de carga (kg × reps) por série e exibição da última carga usada no exercício.
+- **Páginas integradas:** Tutoriais de execução/respiração/erros comuns de cada exercício, guia "Como usar" e referências científicas (`Fontes`).
+- **Versionamento automático por commit:** o workflow do GitHub Pages grava o hash curto e a data/hora do commit (horário de Brasília) em `js/version.js` e atualiza automaticamente o cache do Service Worker.
 
-O `sw.js` fica na raiz. Em outra pasta, o modo offline deixa de funcionar.
+## Configuração do Firebase
 
-## O plano
+Veja o passo a passo completo em [docs/FIREBASE.md](docs/FIREBASE.md).
 
-Cinco níveis, cada um com quatro semanas e quatro dias:
+## Publicação
 
-| Nível | Conteúdo |
-|---|---|
-| Básico | Plano original da planilha |
-| Iniciante | Base, controle corporal e padrões |
-| Intermediário | Empurrar e puxar com o peso do corpo |
-| Intermediário-avançado | Transição, explosão e força unilateral |
-| Avançado | Alavancas e força máxima |
-
-O nome do exercício fica em português (`name`). O nome em inglês fica na anotação (`note`).
-
-## Como usar
-
-- **Emerson** e **Joselene** têm progresso separado.
-- Escolha o nível e a semana.
-- Toque no número da série para marcar ou desmarcar.
-- **Descanso** conta o intervalo. **Tempo** aparece quando a repetição é em segundos.
-- **▶ Vídeo** abre o YouTube dentro do site. Vídeos curtos podem não tocar sem login; use um tutorial normal (`https://youtu.be/...`).
-- **Marcar dia** completa ou desfaz todos os exercícios daquele dia.
-- **Zerar progresso deste usuário** apaga só o perfil ativo, também na nuvem.
-
-O progresso fica no `localStorage` e é espelhado no Firestore (`progress/emerson` e `progress/joselene`). Sem internet, continua salvo no aparelho e sobe quando a conexão volta.
-
-## Publicar
-
-O GitHub Pages deste repositório usa a branch `master` e a pasta raiz. Depois do `git push`, espere a aba **Actions** ficar verde e recarregue o site. O service worker busca a versão nova e atualiza a página.
-
-## Editar os treinos
-
-Os treinos estão em [js/data.js](js/data.js), nesta ordem:
-
-`levels` → `weeks` → `days` → `exercises`
-
-Cada exercício tem:
-
-- `name` — nome em português
-- `sets` — número de séries
-- `reps` — repetições, ou segundos (a palavra `segundos` liga o cronômetro de tempo)
-- `rest` — descanso (o primeiro número liga o cronômetro)
-- `video` — link do YouTube, ou vazio para esconder o botão
-- `note` — nome em inglês
-
-Não mude o `id` de um dia que já foi treinado. O progresso é gravado com esse id.
-
-Ao alterar `js/app.js`, `js/data.js` ou `style/styles.css`, suba o `?v=` desses arquivos no [index.html](index.html) e o `CACHE_NAME` no [sw.js](sw.js) (`treino-calistenia-v3` → `v4`).
+O deploy é automático via GitHub Actions ao fazer `git push` na branch `master`. O workflow gera `js/version.js` com o hash e horário do commit e substitui `__APP_VERSION__` no `index.html` e no `sw.js`.
